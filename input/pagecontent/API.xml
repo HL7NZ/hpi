@@ -53,6 +53,22 @@
 <td> Updates Practitioner gender</td>
 <td> ethnicity and communication languages for an authorized caller with the appropriate Practitioner update permission</td>
 </tr>
+<tr>
+<td>update-educational-qualification</td>
+<td><a href ="OperationDefinition-Practitioner-update-educational-qualification.html"> https://hpi-ig.hip.digital.health.nz/OperationDefinition/practitioner-update-educational-qualification </a></td>
+<td>POST</td>
+<td> [base]/Practitioner/$update-educational-qualification</td>
+<td>Updates a practitioner's educational qualifications by add, amend and remove actions</td>
+<td>  system/Practitioner.u</td>
+</tr>
+<tr>
+<td>update-registration</td>
+<td><a href ="OperationDefinition-Practitioner-update-registration.html"> https://hpi-ig.hip.digital.health.nz/OperationDefinition/practitioner-update-registration </a></td>
+<td>POST</td>
+<td> [base]/Practitioner/$update-registration</td>
+<td>Updates a practitioner's registration details including status, APC, scope of practice, additional authorisations and conditions</td>
+<td>  system/Practitioner.u</td>
+</tr>
 </table>
 <strong>Search Parameters</strong>
 <table class='table table-bordered table-condensed'>
