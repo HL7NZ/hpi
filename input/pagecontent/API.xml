@@ -58,8 +58,7 @@
 <td><a href ="OperationDefinition-Practitioner-update-educational-qualification.html"> https://hpi-ig.hip.digital.health.nz/OperationDefinition/practitioner-update-educational-qualification </a></td>
 <td>POST</td>
 <td> [base]/Practitioner/$update-educational-qualification</td>
-<td>Updates a practitioner's educational qualifications by add</td>
-<td> amend or remove actions</td>
+<td>Adds/replaces/removes a practitioner's educational qualifications</td>
 </tr>
 <tr>
 <td>update-registration</td>

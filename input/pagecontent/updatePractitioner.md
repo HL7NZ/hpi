@@ -210,20 +210,20 @@ the FHIR `Practitioner.gender` element; it is not a separate sex field.
 
 ### Update-educational-qualification
 
-* Allows an authorised user to add, amend, or remove a practitioner’s educational qualifications.
+* Allows an authorised Responsible Authority (RA) user to add, replace, or remove a practitioner’s educational qualifications. National Registration (NR) users cannot use this operation.
 * This operation is invoked as a FHIR `Parameters` resource using an HTTP POST request to the HPI endpoint, for example: `POST <Endpoint>/Practitioner/$update-educational-qualification`
 
 #### Overview
 
-A practitioner’s educational qualifications are changed by sending the live CPN, the current record version, and one or more repeating `educational-qualification` items with an action of `add`, `amend`, or `remove`. The request is validated before persistence, and the response returns the updated Practitioner resource with the latest version identifier.
+A practitioner’s educational qualifications are changed by sending the live CPN, the current record version, the caller’s `ra-identifier`, and one or more repeating `educational-qualification` items with an action of `add`, `replace`, or `remove`. The request is fully validated before persistence; if any item is invalid, none of the requested changes are applied. The response returns the updated Practitioner resource with the latest version identifier.
 
 #### Update-educational-qualification processing steps
 
 1. The user selects one or more educational qualification changes in the integrating application
 2. The application sends an HTTP POST request to the HPI using the `$update-educational-qualification` operation
 3. The HPI validates the CPN, `version-id`, and caller authorisation context before applying any change
-4. Each `educational-qualification` item is checked for the correct action, required fields, and valid country code rules
-5. Matching items are added, updated, or removed without changing other educational qualifications that were not included in the request
+4. Every `educational-qualification` item is checked for the correct action, required fields, valid values, and caller ownership where an existing qualification is changed or removed
+5. Additions are created, replacements are recorded as a removal of the identified qualification and creation of a new one, and removals mark only the identified qualification as deleted; unrelated qualifications are unchanged
 6. The updated Practitioner record is persisted and returned to the caller with HTTP 200
 7. The integrating application stores the new version identifier and refreshes the practitioner view
 
@@ -248,52 +248,54 @@ table, th, td {
 <td> The current Practitioner record version number. This is used to ensure the update is based on the current record state. </td></tr>
 
 <tr><td> ra-identifier </td>
-<td> Mandatory for RA updates </td>
-<td> The responsible authority identifier for the caller. This is required when the requesting user is operating under an RA context. </td></tr>
+<td> Mandatory </td>
+<td> The responsible authority identifier for the caller. Required for all permitted callers and must match the authenticated RA context. For `replace` and `remove`, the identified qualification must also belong to this RA. </td></tr>
 
 <tr><td> educational-qualification </td>
 <td> Mandatory </td>
-<td> A repeating parameter containing one or more qualification change items. Each item includes an `action`, and for `amend`/`remove` it includes an `id`. </td></tr>
+<td> A repeating parameter containing one qualification change item. Each item includes an `action`, and for `replace`/`remove` it includes an `id`. </td></tr>
 
 <tr><td> educational-qualification.action </td>
 <td> Mandatory </td>
-<td> The action to apply: `add`, `amend`, or `remove`. </td></tr>
+<td> The action to apply: `add`, `replace`, or `remove`. </td></tr>
 
 <tr><td> educational-qualification.id </td>
-<td> Mandatory for amend/remove </td>
-<td> The existing educational qualification identifier on the Practitioner. This is not an array position. </td></tr>
+<td> Mandatory for replace/remove </td>
+<td> The existing educational qualification identifier on the Practitioner; it is not an array position. It is not used for `add` (HPI assigns the new identifier). For `replace` and `remove`, it must identify a qualification sourced from the caller’s RA. A replacement is returned with a new identifier. </td></tr>
 
 <tr><td> educational-qualification.fullname </td>
-<td> Mandatory for add/amend </td>
-<td> The full name of the educational qualification. </td></tr>
+<td> Mandatory for add/replace </td>
+<td> The full name of the educational qualification (maximum 255 characters). </td></tr>
 
 <tr><td> educational-qualification.shortname </td>
-<td> Optional for add/amend </td>
-<td> The abbreviated qualification name used where space is limited. </td></tr>
+<td> Mandatory for add/replace </td>
+<td> The abbreviated qualification name used where space is limited (maximum 20 characters). </td></tr>
 
 <tr><td> educational-qualification.year </td>
-<td> Mandatory for add/amend </td>
-<td> The year the qualification was awarded, supplied as a valid FHIR date value in `YYYY` format. </td></tr>
+<td> Mandatory for add/replace </td>
+<td> The year the qualification was awarded, supplied as a valid FHIR `date`. The year component must be no later than the current year and no more than 90 years earlier; a year-only value such as `2000` is accepted. </td></tr>
 
 <tr><td> educational-qualification.institution </td>
-<td> Mandatory for add/amend </td>
-<td> The institution or education provider that awarded the qualification. </td></tr>
+<td> Mandatory for add/replace </td>
+<td> The institution or education provider that awarded the qualification (maximum 255 characters). </td></tr>
 
 <tr><td> educational-qualification.city </td>
-<td> Mandatory for add/amend </td>
-<td> The city where the institution is located. </td></tr>
+<td> Mandatory for add/replace </td>
+<td> The city where the institution is located (maximum 100 characters). </td></tr>
 
 <tr><td> educational-qualification.country </td>
-<td> Mandatory for add/amend </td>
+<td> Mandatory for add/replace </td>
 <td> The country in which the institution is located, using a valid ISO 3166-1 alpha-2 country code. </td></tr>
 </table>
 
 * Behaviour:
   * The `cpn` must identify a live HPI practitioner record
   * The `version-id` must match the current Practitioner record version
-  * The caller must be authorised and must satisfy the relevant RA/NR rules for the practitioner
-  * Each `educational-qualification` item is processed independently within the same request
-  * Duplicate submissions are treated as idempotent and therefore do not fail if the requested change has already been applied
+  * The caller must be an authorised RA user; NR users are forbidden from using this operation
+  * The `ra-identifier` must match the authenticated RA context; `replace` and `remove` may only target qualifications sourced from that RA
+  * All items are validated before persistence. Any invalid item rejects the entire request without applying other valid items
+  * Repeated identifiers in the same request are rejected
+  * An `add` matching an existing qualification across all qualification fields (case-insensitive comparison after trimming whitespace) is ignored rather than duplicated. This duplicate handling does not make `replace` or `remove` requests idempotent
   * Only the qualifications included in the request are changed; all other educational qualifications remain as they are
 
 * Update-educational-qualification example request:
@@ -329,7 +331,7 @@ table, th, td {
     {
       "name": "educational-qualification",
       "part": [
-        { "name": "action", "valueCode": "amend" },
+        { "name": "action", "valueCode": "replace" },
         { "name": "id", "valueString": "edu-12345" },
         { "name": "fullname", "valueString": "Bachelor of Science (Honours)" },
         { "name": "shortname", "valueString": "BSc(Hons)" },
@@ -356,26 +358,31 @@ table, th, td {
 
 * **Update-educational-qualification rules**
   * A practitioner update request must include a valid `cpn` and the current `version-id`
-  * The caller must be an authorised RA or NR user with permission to update the practitioner record
-  * The supplied `ra-identifier` must be present when the caller is operating under an RA context and must match the relevant practitioner source authority
-  * Each `educational-qualification` item must include an `action` value of `add`, `amend`, or `remove`
-  * `add` and `amend` requests must include the required qualification content: `fullname`, `shortname`, `year`, `institution`, `city`, and `country`
-  * `amend` and `remove` requests must include the existing educational qualification `id`
-  * The `id` must match an existing educational qualification on the Practitioner record or an equivalent persisted identifier within the HPI context
+  * The caller must be an authorised RA user; NR users are forbidden from using this operation
+  * The supplied `ra-identifier` is required and must match the authenticated RA context
+  * Each `educational-qualification` item must include an `action` value of `add`, `replace`, or `remove`
+  * `add` and `replace` requests must include `fullname`, `shortname`, `year`, `institution`, `city`, and `country`; whitespace-only values are invalid
+  * `replace` and `remove` requests must include the existing educational qualification `id`, and that qualification must be sourced from the caller’s RA
+  * Repeated non-empty qualification identifiers in one request are rejected
+  * Text limits are 255 characters for `fullname` and `institution`, 20 for `shortname`, and 100 for `city`
+  * The year in `year` must be no later than the current year and no more than 90 years earlier
   * A country code must be a valid ISO 3166-1 alpha-2 value and must pass HPI validation before persistence
-  * The operation is idempotent for duplicate requests: an already-applied item does not cause a failure when the request is otherwise valid
+  * A duplicate `add` matching all fields of an existing qualification is ignored; repeated `replace` and `remove` requests are not idempotent
   * Only the qualifications mentioned in the request are changed; all other educational qualifications continue unchanged
 
 * _Update-educational-qualification errors_
   * _`cpn` is required and must identify a live practitioner record_
   * _`version-id` is required and must match the current record version_
   * _The caller is not authorised to update this practitioner record_
-  * _The supplied RA identifier does not match the practitioner’s source authority_
-  * _`educational-qualification.action` is required and must be one of `add`, `amend`, or `remove`_
-  * _`educational-qualification.id` is required for `amend` and `remove`_
+  * _The supplied RA identifier does not match the caller’s authenticated RA context_
+  * _`educational-qualification.action` is required and must be one of `add`, `replace`, or `remove`_
+  * _`educational-qualification.id` is required for `replace` and `remove`, and must identify an item sourced from the caller’s RA_
   * _The educational qualification payload is incomplete or contains invalid values_
   * _The supplied country code is not valid_
-  * _The practitioner record was not updated because validation failed before persistence_
+  * _A field exceeds its maximum permitted length_
+  * _The qualification year is in the future or more than 90 years old_
+  * _The request contains repeated qualification identifiers_
+  * _The entire request was rejected because one or more items failed validation; no changes were persisted_
 
 ---
 
@@ -386,9 +393,9 @@ table, th, td {
 * _Update-educational-qualification response errors_
   * _Version conflict: the supplied version-id is stale_
   * _Forbidden: the caller does not have the required practitioner update authority_
-  * _Bad request: required educational qualification parameters are missing or malformed_
+  * _Unprocessable Entity (422): required educational qualification parameters are missing or malformed_
 
-This operation supports the requirement to maintain a practitioner’s educational qualification history while allowing approved users to add, replace, or remove entries without disturbing unrelated qualification data.
+This operation supports the requirement to maintain a practitioner’s educational qualification history while allowing an authorised RA to add, replace, or remove entries without disturbing unrelated qualification data.
 
 ### Update-registration
 
