@@ -116,6 +116,8 @@ ALLOW_PRIVATE_PROXY_SSRF_BYPASS - set to true (avoid failure due to proxy config
 
 Pipeline will build, validate and commit fill_site back to github repo.
 
+The Te Whatu Ora template pins `fhir2.base.template` in `tewhatuora/package/package.json`; keep it compatible with the IG Publisher version used by the pipeline.
+
 ## Deploy 
 Go to AWS Amplify in suitable environment (Dev, QA, Prod) and select hpi-fhir-ig app.
 
@@ -129,4 +131,3 @@ Wait for deployment to complete, it has domain adress - open it to see your depl
 3. Create PR to merge your branch to master
 4. Once PR is approved and merged, create a new release branch from master and push to github (e.g. release/1.6.0). Release branches are used instead of tags due to AWS Amplify limitations.
 5. Create new branch in amplify and configure it as "Production branch". (dev uses master as production, so you don't need to create a new branch in amplify for dev).
-
