@@ -1,7 +1,7 @@
 # Repository for HPI IG  
 
 ## Current Release
-1.7.0
+1.7.1
 ## Pre requisites
     
 * Install sushi

@@ -512,6 +512,19 @@
 /fhir/hpi/v1/PractitionerRole:
     get:
       summary: "search for a PractitionerRole"
+      description: >-
+        Attribute searches require a valid practitioner CPN; organization,
+        location, and role are optional filters, and active is also accepted.
+        Alternatively, search
+        by a single HPI PractitionerRole identifier using identifier. For an
+        identifier search, the identifier system may be omitted or must be
+        https://standards.digital.health.nz/ns/hpi-practitionerrole-id, and at
+        least one supported _include is required. Supported _include values are
+        PractitionerRole:practitioner, PractitionerRole:organization, and
+        PractitionerRole:location. _revinclude is not supported. A search with
+        no matches returns an empty searchset Bundle with total 0.
+        _count defaults to 10 and accepts values from 1 to 50. _offset defaults
+        to 0 and must be non-negative.
       operationId: "practitionerRoleGet"
       parameters:
       - name: "userid"
@@ -532,12 +545,14 @@
         in: "header"
         schema:
           type: "string"
-      - name: "identifier"
+      - name: "id"
         in: "query"
+        description: "HPI PractitionerRole ID. Supply one value; the system is optional, but if supplied must be https://standards.digital.health.nz/ns/hpi-practitionerrole-id. An ID search requires at least one supported _include."
         schema:
           type: "string"
       - name: "_revinclude"
         in: "query"
+        description: "Not supported for PractitionerRole search."
         schema:
           type: "string"
       - name: "X-correlation-ID"
@@ -552,16 +567,32 @@
         in: "query"
         schema:
           type: "string"
+      - name: "role"
+        in: "query"
+        schema:
+          type: "string"
       - name: "active"
         in: "query"
         schema:
           type: "string"
       - name: "_count"
         in: "query"
+        description: "Maximum number of matching PractitionerRole resources to return. Defaults to 10; valid range is 1 to 50."
         schema:
-          type: "string"
+          type: "integer"
+          default: 10
+          minimum: 1
+          maximum: 50
+      - name: "_offset"
+        in: "query"
+        description: "Number of matching PractitionerRole resources to skip. Defaults to 0; must be non-negative."
+        schema:
+          type: "integer"
+          default: 0
+          minimum: 0
       - name: "_include"
         in: "query"
+        description: "Supported values: PractitionerRole:practitioner, PractitionerRole:organization, PractitionerRole:location. At least one is required for identifier search."
         schema:
           type: "string"
       responses:

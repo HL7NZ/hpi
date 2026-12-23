@@ -107,7 +107,7 @@ Practitioner query
 
 // ============== The PractitionerRole endpoint =============
 * rest.resource[1].type = #PractitionerRole
-* rest.resource[1].supportedProfile = "http://hl7.org.nz/fhir/StructureDefinition/hpi-practitioner-role"
+* rest.resource[1].supportedProfile = "http://hl7.org.nz/fhir/StructureDefinition/HPIPractitionerRole"
 * rest.resource[1].documentation = """
 PractitionerRole query
 
@@ -119,7 +119,7 @@ PractitionerRole query
 
 //search by various parameters
 * rest.resource[1].interaction[1].code = #search-type
-* rest.resource[1].interaction[1].documentation = "GET, [base]/PractitionerRole, Queries against PractitionerRole using hpi-person-id and other parameters. Will return a Bundle (even if there are no matching resources), system/PractitionerRole.s"
+* rest.resource[1].interaction[1].documentation = "GET, [base]/PractitionerRole, Queries against PractitionerRole using hpi-person-id, HPI PractitionerRole identifier, and other parameters. Will return a Bundle (even if there are no matching resources), system/PractitionerRole.s"
 
 * rest.resource[1].interaction[2].code = #create
 * rest.resource[1].interaction[2].documentation = "POST, [base]/PractitionerRole, Create a new PractitionerRole, system/PractitionerRole.c"
@@ -152,6 +152,10 @@ PractitionerRole query
 * rest.resource[1].searchParam[4].name = "active"
 * rest.resource[1].searchParam[4].type = #token
 * rest.resource[1].searchParam[4].documentation = "To enable exclusion of inactive PractitionerRole records"
+
+* rest.resource[1].searchParam[5].name = "identifier"
+* rest.resource[1].searchParam[5].type = #token
+* rest.resource[1].searchParam[5].documentation = "Searches by HPI PractitionerRole ID. The system is optional; when supplied it must be https://standards.digital.health.nz/ns/hpi-practitionerrole-id. Requires at least one supported _include."
 
 * rest.resource[1].searchInclude[0] = "practitioner"
 * rest.resource[1].searchInclude[1] = "organization"
