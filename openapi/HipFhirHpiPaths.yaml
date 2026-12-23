@@ -545,9 +545,9 @@
         in: "header"
         schema:
           type: "string"
-      - name: "identifier"
+      - name: "id"
         in: "query"
-        description: "HPI PractitionerRole ID. Supply one value; the system is optional, but if supplied must be https://standards.digital.health.nz/ns/hpi-practitionerrole-id. An identifier search requires at least one supported _include."
+        description: "HPI PractitionerRole ID. Supply one value; the system is optional, but if supplied must be https://standards.digital.health.nz/ns/hpi-practitionerrole-id. An ID search requires at least one supported _include."
         schema:
           type: "string"
       - name: "_revinclude"

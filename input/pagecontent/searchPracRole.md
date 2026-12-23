@@ -32,24 +32,24 @@ E.g. GET\<Endpoint>/PractitionerRole?practitioner=99ZZZS&_include=PractitionerRo
 [For more information on search PractitionerRole click here](/capabilityStatement.html#practitionerrole)
   
 
-### Search PractitionerRole by identifier (hpi-practitionerrole-id)
+### Search PractitionerRole by ID (hpi-practitionerrole-id)
 
-A PractitionerRole can also be searched for using its HPI PractitionerRole identifier:
+A PractitionerRole can also be searched for using its HPI PractitionerRole ID:
 
 ```http
-GET [base]/PractitionerRole?identifier=R00000009-H&_include=PractitionerRole:practitioner
+GET [base]/PractitionerRole?id=R00000009-H&_include=PractitionerRole:practitioner
 ```
 
-The identifier system is optional. If supplied, it must be the HPI PractitionerRole identifier system:
+The ID system is optional. If supplied, it must be the HPI PractitionerRole ID system:
 `https://standards.digital.health.nz/ns/hpi-practitionerrole-id`.
 
-Only one identifier value may be supplied. At least one `_include` is required; the supported include paths are:
+Only one ID value may be supplied. At least one `_include` is required; the supported include paths are:
 
 * `PractitionerRole:practitioner`
 * `PractitionerRole:organization`
 * `PractitionerRole:location`
 
-`_revinclude` is not supported for this search. If no PractitionerRole matches the identifier, the response is an empty FHIR searchset Bundle with `total` equal to `0`.
+`_revinclude` is not supported for this search. If no PractitionerRole matches the ID, the response is an empty FHIR searchset Bundle with `total` equal to `0`.
 
 
 ### Search PractitionerRole Rules and errors
@@ -57,7 +57,7 @@ Only one identifier value may be supplied. At least one `_include` is required; 
 [For Request rules and errors click here](/general.html#request-rules-and-errors)
 
 * **Search PractitionerRole rules**
-  * A search by PractitionerRole attributes must include a valid hpi-person-id as the `practitioner` parameter. This requirement does not apply to the identifier search above.
+  * A search by PractitionerRole attributes must include a valid hpi-person-id as the `practitioner` parameter. This requirement does not apply to the ID search above.
   * A PractitionerRole search may include: 
     * hpi-facility-id
     * hpi-organisation-id
